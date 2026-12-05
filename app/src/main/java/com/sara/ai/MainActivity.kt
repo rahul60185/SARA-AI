@@ -3,203 +3,493 @@ package com.sara.ai
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Navy = Color(0xFF071426)
-private val Blue = Color(0xFF168BFF)
-private val Cyan = Color(0xFF55D9FF)
+private val Background = Color(0xFF08090F)
+private val Panel = Color(0xFF15151F)
+private val Red = Color(0xFFFF334F)
+private val Pink = Color(0xFFFF7185)
+private val White = Color(0xFFF5F5F5)
+private val Muted = Color(0xFF9999AA)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            SaraApp()
+            SaraDashboard()
         }
     }
 }
 
 @Composable
-fun SaraApp() {
-    var message by remember { mutableStateOf("") }
-    var language by remember { mutableStateOf("हिंदी") }
-
-    var messages by remember {
-        mutableStateOf(
-            listOf(
-                "नमस्ते! मैं SARA हूँ। आपकी AI सहायक।",
-                "Hello! I am SARA, your AI assistant."
-            )
-        )
+fun SaraDashboard() {
+    var command by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("SYSTEM READY") }
+    var response by remember {
+        mutableStateOf("नमस्ते! मैं SARA हूँ।")
     }
 
     MaterialTheme(
         colorScheme = darkColorScheme(
-            primary = Blue,
-            secondary = Cyan,
-            background = Navy,
-            surface = Color(0xFF10243D)
+            primary = Red,
+            background = Background,
+            surface = Panel
         )
     ) {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = Navy
+            color = Background
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xFF102D50), Navy)
+                            listOf(Color(0xFF19101A), Background)
                         )
                     )
-                    .padding(18.dp)
+                    .padding(12.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // HEADER
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "SARA AI",
-                            color = Cyan,
-                            fontSize = 30.sp,
-                            fontWeight = FontWeight.Bold
+                            "S A R A",
+                            color = Red,
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Black
                         )
                         Text(
-                            "SMART • RESPONSIVE • ASSISTANT",
-                            color = Color.LightGray,
-                            fontSize = 10.sp
+                            "SMART ARTIFICIAL RESPONSE ASSISTANT",
+                            color = Muted,
+                            fontSize = 9.sp
                         )
                     }
+
                     Text(
-                        "● ONLINE",
-                        color = Color(0xFF64E6A5),
-                        fontSize = 12.sp
+                        "● $status",
+                        color = Color(0xFF63E6A5),
+                        fontSize = 11.sp
                     )
                 }
 
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(12.dp))
 
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = Color(0xFF10243D)
-                    ),
-                    shape = RoundedCornerShape(22.dp),
-                    modifier = Modifier.fillMaxWidth()
+                // MAIN DASHBOARD
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
                 ) {
-                    Column(Modifier.padding(18.dp)) {
-                        Text(
-                            "नमस्ते! Hello!",
-                            color = Color.White,
-                            fontSize = 23.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "मैं SARA हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?",
-                            color = Color(0xFFB9D8F5),
-                            fontSize = 15.sp
-                        )
-                    }
-                }
+                    if (maxWidth >= 650.dp) {
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            SystemPanel(
+                                modifier = Modifier
+                                    .width(145.dp)
+                                    .fillMaxHeight()
+                            )
 
-                Spacer(Modifier.height(14.dp))
+                            CorePanel(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
+                                response = response
+                            )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("हिंदी", "English").forEach { item ->
-                        FilterChip(
-                            selected = language == item,
-                            onClick = { language = item },
-                            label = { Text(item) }
-                        )
+                            ControlPanel(
+                                modifier = Modifier
+                                    .width(155.dp)
+                                    .fillMaxHeight(),
+                                onAction = { status = it }
+                            )
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CorePanel(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                response = response
+                            )
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(125.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                SystemPanel(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                )
+                                ControlPanel(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight(),
+                                    onAction = { status = it }
+                                )
+                            }
+                        }
                     }
                 }
 
                 Spacer(Modifier.height(10.dp))
 
+                // COMMAND BOX
                 Text(
-                    "CHAT",
-                    color = Cyan,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp
+                    response,
+                    color = Pink,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(bottom = 6.dp)
                 )
 
-                LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    items(messages) { line ->
-                        Card(
-                            colors = CardDefaults.cardColors(
-                                containerColor = Color(0xFF173454)
-                            ),
-                            shape = RoundedCornerShape(15.dp)
-                        ) {
-                            Text(
-                                line,
-                                color = Color.White,
-                                modifier = Modifier.padding(13.dp)
-                            )
-                        }
+                    OutlinedTextField(
+                        value = command,
+                        onValueChange = { command = it },
+                        modifier = Modifier.weight(1f),
+                        placeholder = {
+                            Text("SARA को कमांड दें...")
+                        },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Sentences
+                        ),
+                        shape = RoundedCornerShape(16.dp)
+                    )
+
+                    Spacer(Modifier.width(8.dp))
+
+                    Button(
+                        onClick = {
+                            if (command.isNotBlank()) {
+                                response = "आपने कहा: $command"
+                                command = ""
+                                status = "COMMAND RECEIVED"
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Red
+                        ),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Text("SEND")
                     }
                 }
+            }
+        }
+    }
+}
 
-                OutlinedTextField(
-                    value = message,
-                    onValueChange = { message = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = {
-                        Text(
-                            if (language == "हिंदी")
-                                "यहाँ अपना सवाल लिखें..."
-                            else "Type your message..."
-                        )
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(18.dp)
+@Composable
+fun SystemPanel(modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(
+            containerColor = Panel
+        ),
+        shape = RoundedCornerShape(15.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                "SYSTEM INFO",
+                color = Red,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            InfoLine("ASSISTANT", "SARA AI")
+            InfoLine("VERSION", "1.0")
+            InfoLine("MODE", "DASHBOARD")
+            InfoLine("LANGUAGE", "HI / EN")
+            InfoLine("STATUS", "READY")
+
+            Divider(color = Color.DarkGray)
+
+            Text(
+                "CORE STATUS",
+                color = Pink,
+                fontSize = 11.sp
+            )
+
+            StatusBar("AI CORE", 0.85f)
+            StatusBar("INTERFACE", 1f)
+            StatusBar("VOICE", 0.25f)
+        }
+    }
+}
+
+@Composable
+fun InfoLine(label: String, value: String) {
+    Column {
+        Text(label, color = Muted, fontSize = 9.sp)
+        Text(
+            value,
+            color = White,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+fun StatusBar(label: String, progress: Float) {
+    Column {
+        Text(label, color = Muted, fontSize = 9.sp)
+        Spacer(Modifier.height(3.dp))
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(5.dp),
+            color = Red,
+            trackColor = Color.DarkGray
+        )
+    }
+}
+
+@Composable
+fun CorePanel(
+    modifier: Modifier = Modifier,
+    response: String
+) {
+    val infinite = rememberInfiniteTransition(label = "core")
+
+    val pulse by infinite.animateFloat(
+        initialValue = 0.85f,
+        targetValue = 1.12f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = 1600,
+                easing = FastOutSlowInEasing
+            ),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulse"
+    )
+
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFF100D15)
+        ),
+        shape = RoundedCornerShape(18.dp)
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val center = Offset(
+                    size.width / 2,
+                    size.height / 2
+                )
+
+                // BACKGROUND STARS
+                for (i in 0..24) {
+                    val x = (i * 73 % size.width.toInt().coerceAtLeast(1)).toFloat()
+                    val y = (i * 97 % size.height.toInt().coerceAtLeast(1)).toFloat()
+                    drawCircle(
+                        color = Pink.copy(alpha = 0.5f),
+                        radius = 2.dp.toPx(),
+                        center = Offset(x, y)
+                    )
+                }
+
+                // RED AI RINGS
+                val base = size.minDimension * 0.17f
+
+                for (i in 1..5) {
+                    drawCircle(
+                        color = Red.copy(alpha = 0.12f + i * 0.035f),
+                        radius = base * i * pulse,
+                        center = center,
+                        style = Stroke(width = 2.dp.toPx())
+                    )
+                }
+
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFFFF6878),
+                            Color(0xFF9C1028),
+                            Color(0xFF300711)
+                        ),
+                        center = center,
+                        radius = base * 2.5f
+                    ),
+                    radius = base * 1.35f,
+                    center = center
+                )
+            }
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    "SARA",
+                    color = White,
+                    fontSize = 27.sp,
+                    fontWeight = FontWeight.Black
                 )
 
                 Spacer(Modifier.height(8.dp))
 
-                Button(
-                    onClick = {
-                        if (message.isNotBlank()) {
-                            val question = message
-                            val reply =
-                                if (language == "हिंदी")
-                                    "SARA: आपका संदेश मिल गया। AI जवाब सुविधा अगले चरण में जोड़ी जाएगी।"
-                                else
-                                    "SARA: Message received. AI replies will be connected in the next step."
-
-                            messages = messages + listOf(
-                                "You: $question",
-                                reply
-                            )
-                            message = ""
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Blue
-                    )
+                // TEMPORARY AVATAR PLACEHOLDER
+                Box(
+                    modifier = Modifier
+                        .size(92.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Pink, Color(0xFF7D1028))
+                            ),
+                            CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        if (language == "हिंदी") "भेजें" else "Send"
+                        "👩🏻‍🚀",
+                        fontSize = 48.sp
                     )
                 }
+
+                Spacer(Modifier.height(10.dp))
+
+                Text(
+                    "ARTIFICIAL INTELLIGENCE",
+                    color = Pink,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Text(
+                    "● CORE ACTIVE",
+                    color = Color(0xFF63E6A5),
+                    fontSize = 11.sp
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    response,
+                    color = White,
+                    fontSize = 11.sp
+                )
             }
         }
+    }
+}
+
+@Composable
+fun ControlPanel(
+    modifier: Modifier = Modifier,
+    onAction: (String) -> Unit
+) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(
+            containerColor = Panel
+        ),
+        shape = RoundedCornerShape(15.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Text(
+                "CONTROL CENTER",
+                color = Red,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                "ASSISTANT STATUS",
+                color = Muted,
+                fontSize = 9.sp
+            )
+
+            Text(
+                "READY TO ASSIST",
+                color = Color(0xFF63E6A5),
+                fontSize = 11.sp
+            )
+
+            Divider(color = Color.DarkGray)
+
+            Text(
+                "QUICK ACTIONS",
+                color = Pink,
+                fontSize = 10.sp
+            )
+
+            ActionButton("SYSTEM CHECK") {
+                onAction("SYSTEM CHECK")
+            }
+
+            ActionButton("AI STATUS") {
+                onAction("AI STATUS")
+            }
+
+            ActionButton("HELP") {
+                onAction("HELP")
+            }
+        }
+    }
+}
+
+@Composable
+fun ActionButton(
+    label: String,
+    onClick: () -> Unit
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(36.dp),
+        shape = RoundedCornerShape(8.dp),
+        contentPadding = PaddingValues(4.dp)
+    ) {
+        Text(
+            label,
+            fontSize = 9.sp,
+            color = White
+        )
     }
 }
