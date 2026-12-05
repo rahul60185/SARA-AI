@@ -1,5 +1,8 @@
 package com.sara.ai
-
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.ui.platform.LocalContext
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -41,6 +44,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun SaraDashboard() {
+    val context = LocalContext.current
     var command by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("SYSTEM READY") }
     var response by remember {
@@ -95,6 +99,27 @@ fun SaraDashboard() {
                 }
 
                 Spacer(Modifier.height(12.dp))
+                Button(
+    onClick = {
+        if (Settings.canDrawOverlays(context)) {
+            context.startService(
+                Intent(context, SaraFloatingService::class.java)
+            )
+        } else {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:${context.packageName}")
+            )
+            context.startActivity(intent)
+        }
+    },
+    colors = ButtonDefaults.buttonColors(
+        containerColor = Color(0xFFFF334F)
+    ),
+    modifier = Modifier.fillMaxWidth()
+) {
+    Text("ACTIVATE FLOATING SARA")
+}
 
                 // MAIN DASHBOARD
                 BoxWithConstraints(
