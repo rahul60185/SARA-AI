@@ -1,4 +1,3 @@
-
 package com.sara.ai
 
 import android.os.Bundle
