@@ -21,6 +21,9 @@
             </intent-filter>
 
         </activity>
+        <service
+    android:name=".SaraFloatingService"
+    android:exported="false" />
 
     </application>
 
